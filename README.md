@@ -6,20 +6,20 @@ Igris can process text & audio in real-time and respond with natural speech.
 
 ---
 
-## 🚀 Features
+##  Features
 
-* 🎤 Real-time audio & text interaction
-* 👁️ **Vision capabilities:** IGRIS can see you through your webcam
-* 🧠 **Persistent Memory:** Remembers user preferences using SQLite
-* 🛠️ **AI Tool Calling:** IGRIS can actively change UI colors and trigger backend functions
-* ⚡ Powered by **Gemini 2.0 Flash Experimental** model
-* 🗣️ Voice synthesis (Puck voice by default)
-* 🔑 Secure API key management
-* 🛠️ Runs inside a virtual environment for clean setup
+*  Real-time audio & text interaction
+*  **Vision capabilities:** IGRIS can see you through your webcam
+*  **Persistent Memory:** Remembers user preferences using SQLite
+*  **AI Tool Calling:** IGRIS can actively change UI colors and trigger backend functions
+*  Powered by **Gemini 2.0 Flash Experimental** model
+*  Voice synthesis (Puck voice by default)
+*  Secure API key management
+*  Runs inside a virtual environment for clean setup
 
 ---
 
-## 📦 Installation
+## Installation
 
 ### 1. Clone the repo
 
@@ -56,7 +56,7 @@ pip install -r requirements.txt
 
 ---
 
-## 🔑 API Key Setup
+##  API Key Setup
 
 This agent requires a **Google Gemini API key**.
 
@@ -82,7 +82,7 @@ $env:GOOGLE_API_KEY="YOUR_API_KEY_HERE"
 
 ---
 
-## ▶️ Running the Agent
+##  Running the Agent
 
 py agent.py console
 
@@ -109,7 +109,7 @@ uv run agent.py dev
 
 ---
 
-## 🛠️ Project Structure
+##  Project Structure
 
 ```
 Igris/
@@ -121,7 +121,7 @@ Igris/
 
 ---
 
-## ⚠️ Troubleshooting
+##  Troubleshooting
 
 * **Error: "API key is required"** → Ensure you set `GOOGLE_API_KEY` in your environment or `.env`
 * **Dependencies not found** → Run `pip install -r requirements.txt` again
