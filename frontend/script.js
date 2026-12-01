@@ -556,6 +556,12 @@ async function connectLiveKit() {
                 }
                 if (data.type === 'tool_call') {
                     addSystemLog(data);
+                    if (data.tool === 'save_user_preference') {
+                        const memoryModal = document.getElementById('memory-modal');
+                        if (memoryModal && !memoryModal.classList.contains('hidden')) {
+                            loadMemories();
+                        }
+                    }
                     return;
                 }
             } catch (e) {
@@ -712,6 +718,56 @@ function initEventListeners() {
             changeCoreColor(e.target.value);
             addSystemLog({tool: "manual_override", args: {color: e.target.value}});
         });
+    }
+
+    // Memory Vault logic
+    const memoryBtn = document.getElementById('btn-memory');
+    const memoryModal = document.getElementById('memory-modal');
+    const closeMemoryBtn = document.getElementById('btn-close-memory');
+    const searchMemoryBtn = document.getElementById('btn-search-memory');
+    const memorySearchInput = document.getElementById('memory-search-input');
+    const addMemoryBtn = document.getElementById('btn-add-memory');
+    const memoryAddInput = document.getElementById('memory-add-input');
+    const clearMemoriesBtn = document.getElementById('btn-clear-memories');
+
+    if (memoryBtn && memoryModal) {
+        memoryBtn.addEventListener('click', () => {
+            memoryModal.classList.remove('hidden');
+            loadMemories(memorySearchInput ? memorySearchInput.value.trim() : '');
+        });
+    }
+    if (closeMemoryBtn && memoryModal) {
+        closeMemoryBtn.addEventListener('click', () => {
+            memoryModal.classList.add('hidden');
+        });
+    }
+    if (searchMemoryBtn && memorySearchInput) {
+        searchMemoryBtn.addEventListener('click', () => {
+            loadMemories(memorySearchInput.value.trim());
+        });
+        memorySearchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                loadMemories(memorySearchInput.value.trim());
+            }
+        });
+    }
+    if (addMemoryBtn && memoryAddInput) {
+        const submitNewMemory = () => {
+            const content = memoryAddInput.value.trim();
+            if (content) {
+                saveNewMemory(content);
+                memoryAddInput.value = '';
+            }
+        };
+        addMemoryBtn.addEventListener('click', submitNewMemory);
+        memoryAddInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                submitNewMemory();
+            }
+        });
+    }
+    if (clearMemoriesBtn) {
+        clearMemoriesBtn.addEventListener('click', clearAllMemories);
     }
 
     // Reset button
@@ -874,6 +930,108 @@ function addSystemLog(data) {
     // Limit to 20 entries
     while (logContainer.children.length > 20) {
         logContainer.removeChild(logContainer.firstChild);
+    }
+}
+
+// ==================== Memory Vault ====================
+async function loadMemories(query = '') {
+    const listEl = document.getElementById('memory-list');
+    const countEl = document.getElementById('memory-count');
+    if (!listEl) return;
+
+    try {
+        const url = query
+            ? `/api/memories?q=${encodeURIComponent(query)}`
+            : '/api/memories';
+        const res = await fetch(url);
+        const data = await res.json();
+        const memories = data.memories || [];
+
+        if (countEl) {
+            countEl.textContent = `${memories.length} ${memories.length === 1 ? 'ENTRY' : 'ENTRIES'}`;
+        }
+
+        if (memories.length === 0) {
+            listEl.innerHTML = `<div class="memory-empty">${query ? 'No matching memories found.' : 'No memories stored yet.'}</div>`;
+            return;
+        }
+
+        listEl.innerHTML = '';
+        memories.forEach((mem) => {
+            const item = document.createElement('div');
+            item.className = 'memory-item';
+
+            const body = document.createElement('div');
+            body.className = 'memory-item-body';
+
+            const text = document.createElement('div');
+            text.className = 'memory-item-text';
+            text.textContent = mem.content;
+
+            const meta = document.createElement('div');
+            meta.className = 'memory-item-meta';
+            const dateStr = mem.timestamp ? new Date(mem.timestamp).toLocaleString() : 'Unknown time';
+            const simStr = typeof mem.similarity === 'number' ? ` • match ${(mem.similarity * 100).toFixed(0)}%` : '';
+            meta.textContent = `${dateStr}${simStr}`;
+
+            body.appendChild(text);
+            body.appendChild(meta);
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'memory-delete-btn';
+            delBtn.textContent = 'DELETE';
+            delBtn.addEventListener('click', () => deleteMemoryEntry(mem.id));
+
+            item.appendChild(body);
+            item.appendChild(delBtn);
+            listEl.appendChild(item);
+        });
+    } catch (err) {
+        console.error('[Memory Vault]: Failed to load memories', err);
+        listEl.innerHTML = '<div class="memory-empty">Failed to load memories.</div>';
+    }
+}
+
+async function saveNewMemory(content) {
+    try {
+        const res = await fetch('/api/memories', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content })
+        });
+        if (res.ok) {
+            addSystemLog({ tool: 'memory_vault_save', args: { length: content.length } });
+            await loadMemories();
+        }
+    } catch (err) {
+        console.error('[Memory Vault]: Failed to save memory', err);
+    }
+}
+
+async function deleteMemoryEntry(id) {
+    try {
+        const res = await fetch(`/api/memories/${id}`, { method: 'DELETE' });
+        if (res.ok) {
+            addSystemLog({ tool: 'memory_vault_delete', args: { id } });
+            const searchInput = document.getElementById('memory-search-input');
+            await loadMemories(searchInput ? searchInput.value.trim() : '');
+        }
+    } catch (err) {
+        console.error('[Memory Vault]: Failed to delete memory', err);
+    }
+}
+
+async function clearAllMemories() {
+    try {
+        const res = await fetch('/api/memories', { method: 'DELETE' });
+        if (res.ok) {
+            addSystemLog({ tool: 'memory_vault_clear', args: { status: 'ok' } });
+            const searchInput = document.getElementById('memory-search-input');
+            if (searchInput) searchInput.value = '';
+            await loadMemories();
+        }
+    } catch (err) {
+        console.error('[Memory Vault]: Failed to clear memories', err);
     }
 }
 
