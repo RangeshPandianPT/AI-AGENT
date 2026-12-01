@@ -7,16 +7,26 @@ import os
 import sys
 import threading
 import time
-from flask import Flask, send_from_directory, jsonify
+from flask import Flask, send_from_directory, jsonify, request
 from flask_socketio import SocketIO, emit
 from flask_cors import CORS
 from dotenv import load_dotenv
 
-# Add parent directory to path for imports
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Add backend and project root directories to path for imports
+BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(BACKEND_DIR)
+sys.path.insert(0, BACKEND_DIR)
+sys.path.insert(1, ROOT_DIR)
 
 from ai_engine import get_ai_response, get_greeting, reset_conversation
 from voice import get_voice_engine, speak_async
+from memory import (
+    save_memory,
+    list_memories,
+    delete_memory,
+    clear_memories,
+    search_similar_memories_list,
+)
 
 # Load environment variables
 load_dotenv()
@@ -173,6 +183,52 @@ def connection_details():
         'token': token,
         'roomName': room_name
     })
+
+
+@app.route('/api/memories', methods=['GET'])
+def api_get_memories():
+    """List or semantically search stored memories."""
+    user_id = request.args.get('user_id', 'default_user')
+    query = (request.args.get('q') or '').strip()
+    limit = request.args.get('limit', default=50, type=int)
+
+    if query:
+        memories = search_similar_memories_list(user_id, query, limit=limit)
+    else:
+        memories = list_memories(user_id, limit=limit)
+
+    return jsonify({'memories': memories, 'count': len(memories)})
+
+
+@app.route('/api/memories', methods=['POST'])
+def api_add_memory():
+    """Save a new memory entry."""
+    payload = request.get_json(silent=True) or {}
+    content = (payload.get('content') or '').strip()
+    user_id = payload.get('user_id', 'default_user')
+
+    if not content:
+        return jsonify({'error': 'Memory content is required'}), 400
+
+    save_memory(user_id, content)
+    return jsonify({'status': 'saved', 'memories': list_memories(user_id, limit=50)}), 201
+
+
+@app.route('/api/memories/<int:memory_id>', methods=['DELETE'])
+def api_delete_memory(memory_id: int):
+    """Delete a single memory entry by ID."""
+    deleted = delete_memory(memory_id)
+    if not deleted:
+        return jsonify({'error': 'Memory not found'}), 404
+    return jsonify({'status': 'deleted', 'id': memory_id})
+
+
+@app.route('/api/memories', methods=['DELETE'])
+def api_clear_memories():
+    """Clear all memories for a user."""
+    user_id = request.args.get('user_id', 'default_user')
+    removed = clear_memories(user_id)
+    return jsonify({'status': 'cleared', 'removed': removed})
 
 # ==================== WebSocket Events ====================
 
