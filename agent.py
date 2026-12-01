@@ -12,12 +12,12 @@ import json
 
 load_dotenv(".env.local")
 
-class AssistantContext(llm.FunctionContext):
+class AssistantContext(llm.ToolContext):
     def __init__(self, room):
         super().__init__()
         self.room = room
     
-    @llm.ai_callable(description="Change the UI core color to visually respond to the user.")
+    @llm.function_tool(description="Change the UI core color to visually respond to the user.")
     async def change_ui_color(self, color: str):
         """Change the visual color theme of the frontend. Supported colors: cyan, blue, violet, magenta, pink, red, green, yellow, orange."""
         print(f"[TOOL] Changing UI color to {color}")
@@ -29,7 +29,7 @@ class AssistantContext(llm.FunctionContext):
             await self.room.local_participant.publish_data(tool_data, reliable=True)
         return f"UI color changed to {color}"
         
-    @llm.ai_callable(description="Save an important fact or preference about the user into long-term memory.")
+    @llm.function_tool(description="Save an important fact or preference about the user into long-term memory.")
     async def save_user_preference(self, fact: str):
         """Save a memory fact about the user."""
         print(f"[TOOL] Saving memory: {fact}")
@@ -39,7 +39,7 @@ class AssistantContext(llm.FunctionContext):
             await self.room.local_participant.publish_data(tool_data, reliable=True)
         return "Memory saved successfully."
 
-    @llm.ai_callable(description="Search the user's long-term memory for past facts, preferences, or context based on a topic.")
+    @llm.function_tool(description="Search the user's long-term memory for past facts, preferences, or context based on a topic.")
     async def search_memory(self, topic: str):
         """Search memory for relevant facts."""
         print(f"[TOOL] Searching memory for: {topic}")
