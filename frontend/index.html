@@ -97,6 +97,10 @@
                 <span class="btn-icon">📷</span>
                 <span class="btn-text">VISION</span>
             </button>
+            <button id="btn-memory" class="control-btn">
+                <span class="btn-icon">🧠</span>
+                <span class="btn-text">MEMORY</span>
+            </button>
             <button id="btn-settings" class="control-btn">
                 <span class="btn-icon">⚙️</span>
                 <span class="btn-text">SETTINGS</span>
@@ -134,6 +138,29 @@
                     </select>
                 </div>
                 <button id="btn-close-settings" class="control-btn small">CLOSE</button>
+            </div>
+        </div>
+
+        <!-- Memory Vault Modal -->
+        <div id="memory-modal" class="hidden">
+            <div class="modal-content memory-modal-content">
+                <div class="memory-modal-header">
+                    <h2>MEMORY VAULT</h2>
+                    <span id="memory-count" class="memory-count">0 ENTRIES</span>
+                </div>
+                <div class="memory-toolbar">
+                    <input type="text" id="memory-search-input" placeholder="Search memories semantically...">
+                    <button id="btn-search-memory" class="control-btn small">SEARCH</button>
+                </div>
+                <div class="memory-toolbar">
+                    <input type="text" id="memory-add-input" placeholder="Add a fact or preference to remember...">
+                    <button id="btn-add-memory" class="control-btn small">SAVE</button>
+                </div>
+                <div id="memory-list" class="memory-list"></div>
+                <div class="memory-modal-footer">
+                    <button id="btn-clear-memories" class="control-btn small secondary">CLEAR ALL</button>
+                    <button id="btn-close-memory" class="control-btn small">CLOSE</button>
+                </div>
             </div>
         </div>
     </div>

@@ -655,3 +655,147 @@ body {
     outline: none;
     border-radius: 4px;
 }
+
+/* ==================== Memory Vault Modal ==================== */
+#memory-modal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 1;
+    transition: opacity var(--transition-fast);
+}
+
+#memory-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.memory-modal-content {
+    width: min(560px, 92vw);
+    max-height: 82vh;
+    gap: 14px;
+}
+
+.memory-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(0, 245, 255, 0.3);
+    padding-bottom: 10px;
+}
+
+.memory-modal-header h2 {
+    border-bottom: none;
+    padding-bottom: 0;
+    text-align: left;
+}
+
+.memory-count {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    color: var(--neon-cyan);
+    opacity: 0.85;
+}
+
+.memory-toolbar {
+    display: flex;
+    gap: 8px;
+}
+
+.memory-toolbar input {
+    flex: 1;
+    background: rgba(0, 20, 30, 0.85);
+    border: 1px solid rgba(0, 245, 255, 0.45);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    border-radius: 4px;
+    outline: none;
+}
+
+.memory-toolbar input:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 8px rgba(0, 245, 255, 0.25);
+}
+
+.memory-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.memory-empty {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    padding: 24px 12px;
+    border: 1px dashed rgba(0, 245, 255, 0.25);
+    border-radius: 6px;
+}
+
+.memory-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    background: rgba(0, 25, 40, 0.65);
+    border: 1px solid rgba(0, 245, 255, 0.25);
+    border-radius: 6px;
+}
+
+.memory-item-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.memory-item-text {
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.memory-item-meta {
+    margin-top: 4px;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    font-family: monospace;
+}
+
+.memory-delete-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 77, 154, 0.5);
+    color: #ff6b9d;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.memory-delete-btn:hover {
+    background: rgba(255, 77, 154, 0.2);
+    border-color: #ff4d9a;
+}
+
+.memory-modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 4px;
+}
